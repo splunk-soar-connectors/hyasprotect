@@ -54,14 +54,12 @@ def display_view(provides, all_app_runs, context):
                 continue
             results.append(ctx_result)
 
-    if provides == "domain verdict":
-        html_file = "hyasprotect_display_view.html"
-    elif provides == "ip verdict":
-        html_file = "hyasprotect_display_view.html"
-    elif provides == "fqdn verdict":
-        html_file = "hyasprotect_display_view.html"
-    elif provides == "nameserver verdict":
-        html_file = "hyasprotect_display_view.html"
-    elif provides == "block dns":
+    if (
+        provides == "domain verdict"
+        or provides == "ip verdict"
+        or provides == "fqdn verdict"
+        or provides == "nameserver verdict"
+        or provides == "block dns"
+    ):
         html_file = "hyasprotect_display_view.html"
     return html_file
