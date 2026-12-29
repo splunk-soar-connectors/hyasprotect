@@ -36,7 +36,9 @@ DOMAIN_TEST_VALUE = "google"
 
 # error messages
 HYAS_ERROR_CODE_MESSAGE = "Error code unavailable"
-HYAS_ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+HYAS_ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 
 HYAS_PARSE_ERROR_MESSAGE = "Unable to parse the error message. Please check the asset configuration and|or action parameters"
 

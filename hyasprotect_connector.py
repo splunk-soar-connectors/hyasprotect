@@ -81,14 +81,21 @@ class HyasProtectConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -158,7 +165,9 @@ class HyasProtectConnector(BaseConnector):
 
     def _validating_ioc(self, ioc, ioc_value):
         if ioc == "ip":
-            return bool(re.fullmatch(IOC_NAME[ioc], ioc_value)) or bool(re.fullmatch(IPV6_REG, ioc_value))
+            return bool(re.fullmatch(IOC_NAME[ioc], ioc_value)) or bool(
+                re.fullmatch(IPV6_REG, ioc_value)
+            )
         else:
             return bool(re.fullmatch(IOC_NAME[ioc], ioc_value))
 
@@ -241,7 +250,9 @@ class HyasProtectConnector(BaseConnector):
         endpoint = f"{DOMAIN_TEST_ENDPOINT}"
         ioc = DOMAIN_TEST_VALUE
         # make rest call
-        ret_val, response = self._make_rest_call(param, endpoint, action_result, ioc, headers=self._headers)
+        ret_val, response = self._make_rest_call(
+            param, endpoint, action_result, ioc, headers=self._headers
+        )
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action
             # result should contain all the error details
@@ -267,7 +278,9 @@ class HyasProtectConnector(BaseConnector):
             ipaddress = param["ip"]
             validating_ioc = self._validating_ioc("ip", ipaddress)
             if validating_ioc:
-                ret_val, response = self._make_rest_call(param, endpoint, action_result, ipaddress, headers=self._headers)
+                ret_val, response = self._make_rest_call(
+                    param, endpoint, action_result, ipaddress, headers=self._headers
+                )
 
                 if phantom.is_fail(ret_val):
                     return ret_val
@@ -309,7 +322,9 @@ class HyasProtectConnector(BaseConnector):
             domain_value = param["domain"]
             validating_ioc = self._validating_ioc("domain", domain_value)
             if validating_ioc:
-                ret_val, response = self._make_rest_call(param, endpoint, action_result, domain_value, headers=self._headers)
+                ret_val, response = self._make_rest_call(
+                    param, endpoint, action_result, domain_value, headers=self._headers
+                )
 
                 if phantom.is_fail(ret_val):
                     return ret_val
@@ -351,7 +366,9 @@ class HyasProtectConnector(BaseConnector):
             fqdn_value = param["fqdn"]
             validating_ioc = self._validating_ioc("fqdn", fqdn_value)
             if validating_ioc:
-                ret_val, response = self._make_rest_call(param, endpoint, action_result, fqdn_value, headers=self._headers)
+                ret_val, response = self._make_rest_call(
+                    param, endpoint, action_result, fqdn_value, headers=self._headers
+                )
 
                 if phantom.is_fail(ret_val):
                     return ret_val
@@ -393,7 +410,9 @@ class HyasProtectConnector(BaseConnector):
             nameserver_value = param["nameserver"]
             validating_ioc = self._validating_ioc("nameserver", nameserver_value)
             if validating_ioc:
-                ret_val, response = self._make_rest_call(param, endpoint, action_result, nameserver_value, headers=self._headers)
+                ret_val, response = self._make_rest_call(
+                    param, endpoint, action_result, nameserver_value, headers=self._headers
+                )
 
                 if phantom.is_fail(ret_val):
                     return ret_val
@@ -491,7 +510,9 @@ class HyasProtectConnector(BaseConnector):
                 )
                 if phantom.is_fail(ret_val):
                     return ret_val
-                block_dns_response["block_dns"] = {"message": f"{domain} added successfully to deny list: {SPLUNK_SOAR_LIST}"}
+                block_dns_response["block_dns"] = {
+                    "message": f"{domain} added successfully to deny list: {SPLUNK_SOAR_LIST}"
+                }
                 action_result.add_data(block_dns_response)
                 return action_result.set_status(phantom.APP_SUCCESS)
             else:
@@ -580,7 +601,9 @@ def main():
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -613,7 +636,13 @@ def main():
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=HYAS_DEFAULT_REQUEST_TIMEOUT)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=HYAS_DEFAULT_REQUEST_TIMEOUT,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))
