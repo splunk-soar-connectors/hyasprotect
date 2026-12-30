@@ -32,7 +32,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # import constant file
-from hyasprotect_consts import *
+import hyasprotect_consts as consts
 
 
 class RetVal(tuple):
@@ -56,7 +56,7 @@ class HyasProtectConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, EMPTY_RESPONSE), None)
+        return RetVal(action_result.set_status(phantom.APP_ERROR, consts.EMPTY_RESPONSE), None)
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -69,7 +69,7 @@ class HyasProtectConnector(BaseConnector):
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
         except:
-            error_text = ERROR_TEXT
+            error_text = consts.ERROR_TEXT
 
         message = f"Status Code: {status_code}. Data from server:\n{error_text}\n"
 
@@ -143,33 +143,33 @@ class HyasProtectConnector(BaseConnector):
                     error_code = error.args[0]
                     error_message = error.args[1]
                 elif len(error.args) == 1:
-                    error_code = HYAS_ERROR_CODE_MESSAGE
+                    error_code = consts.HYAS_ERROR_CODE_MESSAGE
                     error_message = error.args[0]
             else:
-                error_code = HYAS_ERROR_CODE_MESSAGE
-                error_message = HYAS_ERROR_MESSAGE_UNAVAILABLE
+                error_code = consts.HYAS_ERROR_CODE_MESSAGE
+                error_message = consts.HYAS_ERROR_MESSAGE_UNAVAILABLE
         except:
-            error_code = HYAS_ERROR_CODE_MESSAGE
-            error_message = HYAS_ERROR_MESSAGE_UNAVAILABLE
+            error_code = consts.HYAS_ERROR_CODE_MESSAGE
+            error_message = consts.HYAS_ERROR_MESSAGE_UNAVAILABLE
 
         try:
-            if error_code in HYAS_ERROR_CODE_MESSAGE:
+            if error_code in consts.HYAS_ERROR_CODE_MESSAGE:
                 error_text = f"Error Message: {error_message}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_message}"
 
         except:
-            error_text = HYAS_PARSE_ERROR_MESSAGE
+            error_text = consts.HYAS_PARSE_ERROR_MESSAGE
 
         return error_text
 
     def _validating_ioc(self, ioc, ioc_value):
         if ioc == "ip":
-            return bool(re.fullmatch(IOC_NAME[ioc], ioc_value)) or bool(
-                re.fullmatch(IPV6_REG, ioc_value)
+            return bool(re.fullmatch(consts.IOC_NAME[ioc], ioc_value)) or bool(
+                re.fullmatch(consts.IPV6_REG, ioc_value)
             )
         else:
-            return bool(re.fullmatch(IOC_NAME[ioc], ioc_value))
+            return bool(re.fullmatch(consts.IOC_NAME[ioc], ioc_value))
 
     def _make_rest_call(
         self,
@@ -185,7 +185,7 @@ class HyasProtectConnector(BaseConnector):
         # **kwargs can be any additional parameters that requests.request
         # accepts
         # url = BASE_URL + endpoint
-        self.save_progress(HYAS_MESSAGE_CREATED_URL)
+        self.save_progress(consts.HYAS_MESSAGE_CREATED_URL)
         try:
             request_func = getattr(requests, method)
         except AttributeError:
@@ -206,12 +206,12 @@ class HyasProtectConnector(BaseConnector):
 
         # Create a URL to connect to
 
-        if endpoint == DOMAIN_TEST_ENDPOINT:
-            url = f"{BASE_URL}{endpoint}{DOMAIN_TEST_VALUE}"
-        elif endpoint == BLOCK_DNS_ENDPOINT:
-            url = f"{BASE_URL}{endpoint}"
+        if endpoint == consts.DOMAIN_TEST_ENDPOINT:
+            url = f"{consts.BASE_URL}{endpoint}{consts.DOMAIN_TEST_VALUE}"
+        elif endpoint == consts.BLOCK_DNS_ENDPOINT:
+            url = f"{consts.BASE_URL}{endpoint}"
         else:
-            url = f"{BASE_URL}{endpoint}{ioc}"
+            url = f"{consts.BASE_URL}{endpoint}{ioc}"
 
         try:
             response = request_func(url, params=params, data=body, headers=headers)
@@ -223,7 +223,7 @@ class HyasProtectConnector(BaseConnector):
             )
         if response.status_code == 401:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, HYAS_INVALID_APIKEY_ERROR),
+                action_result.set_status(phantom.APP_ERROR, consts.HYAS_INVALID_APIKEY_ERROR),
                 None,
             )
         return self._process_response(response, action_result)
@@ -247,8 +247,8 @@ class HyasProtectConnector(BaseConnector):
         # The status and progress messages are more important.
 
         self.save_progress("Connecting to endpoint")
-        endpoint = f"{DOMAIN_TEST_ENDPOINT}"
-        ioc = DOMAIN_TEST_VALUE
+        endpoint = f"{consts.DOMAIN_TEST_ENDPOINT}"
+        ioc = consts.DOMAIN_TEST_VALUE
         # make rest call
         ret_val, response = self._make_rest_call(
             param, endpoint, action_result, ioc, headers=self._headers
@@ -274,7 +274,7 @@ class HyasProtectConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         try:
-            endpoint = IP_REPUTATION_ENDPOINT
+            endpoint = consts.IP_REPUTATION_ENDPOINT
             ipaddress = param["ip"]
             validating_ioc = self._validating_ioc("ip", ipaddress)
             if validating_ioc:
@@ -292,12 +292,14 @@ class HyasProtectConnector(BaseConnector):
                 except:
                     return action_result.set_status(
                         phantom.APP_ERROR,
-                        UNABLE_TO_FLATTEN_JSON,
+                        consts.UNABLE_TO_FLATTEN_JSON,
                         None,
                     )
 
             else:
-                return action_result.set_status(phantom.APP_ERROR, HYAS_ASSET_ERROR_MESSAGE, None)
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.HYAS_ASSET_ERROR_MESSAGE, None
+                )
 
         except Exception as e:
             return action_result.set_status(
@@ -318,7 +320,7 @@ class HyasProtectConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         try:
-            endpoint = DOMAIN_REPUTATION_ENDPOINT
+            endpoint = consts.DOMAIN_REPUTATION_ENDPOINT
             domain_value = param["domain"]
             validating_ioc = self._validating_ioc("domain", domain_value)
             if validating_ioc:
@@ -336,12 +338,14 @@ class HyasProtectConnector(BaseConnector):
                 except:
                     return action_result.set_status(
                         phantom.APP_ERROR,
-                        UNABLE_TO_FLATTEN_JSON,
+                        consts.UNABLE_TO_FLATTEN_JSON,
                         None,
                     )
 
             else:
-                return action_result.set_status(phantom.APP_ERROR, HYAS_ASSET_ERROR_MESSAGE, None)
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.HYAS_ASSET_ERROR_MESSAGE, None
+                )
 
         except Exception as e:
             return action_result.set_status(
@@ -362,7 +366,7 @@ class HyasProtectConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         try:
-            endpoint = FQDN_REPUTATION_ENDPOINT
+            endpoint = consts.FQDN_REPUTATION_ENDPOINT
             fqdn_value = param["fqdn"]
             validating_ioc = self._validating_ioc("fqdn", fqdn_value)
             if validating_ioc:
@@ -380,12 +384,14 @@ class HyasProtectConnector(BaseConnector):
                 except:
                     return action_result.set_status(
                         phantom.APP_ERROR,
-                        UNABLE_TO_FLATTEN_JSON,
+                        consts.UNABLE_TO_FLATTEN_JSON,
                         None,
                     )
 
             else:
-                return action_result.set_status(phantom.APP_ERROR, HYAS_ASSET_ERROR_MESSAGE, None)
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.HYAS_ASSET_ERROR_MESSAGE, None
+                )
 
         except Exception as e:
             return action_result.set_status(
@@ -406,7 +412,7 @@ class HyasProtectConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         try:
-            endpoint = NAMESERVER_REPUTATION_ENDPOINT
+            endpoint = consts.NAMESERVER_REPUTATION_ENDPOINT
             nameserver_value = param["nameserver"]
             validating_ioc = self._validating_ioc("nameserver", nameserver_value)
             if validating_ioc:
@@ -424,12 +430,14 @@ class HyasProtectConnector(BaseConnector):
                 except:
                     return action_result.set_status(
                         phantom.APP_ERROR,
-                        UNABLE_TO_FLATTEN_JSON,
+                        consts.UNABLE_TO_FLATTEN_JSON,
                         None,
                     )
 
             else:
-                return action_result.set_status(phantom.APP_ERROR, HYAS_ASSET_ERROR_MESSAGE, None)
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.HYAS_ASSET_ERROR_MESSAGE, None
+                )
 
         except Exception as e:
             return action_result.set_status(
@@ -448,7 +456,7 @@ class HyasProtectConnector(BaseConnector):
         domain = param["domain"]
         try:
             if self._validating_ioc("domain", domain):
-                dns_endpoint = BLOCK_DNS_ENDPOINT
+                dns_endpoint = consts.BLOCK_DNS_ENDPOINT
                 get_params = {"datatype": "domain", "enabled": "true", "type": "deny"}
                 ret_val, dns_list_response = self._make_rest_call(
                     param,
@@ -463,7 +471,7 @@ class HyasProtectConnector(BaseConnector):
                 deny_list = dns_list_response.get("local", [])
                 list_id = ""
                 for deny in deny_list:
-                    if deny.get("name") == SPLUNK_SOAR_LIST:
+                    if deny.get("name") == consts.SPLUNK_SOAR_LIST:
                         list_id = deny.get("id")
                         self.save_progress("deny list id found")
                         break
@@ -473,8 +481,8 @@ class HyasProtectConnector(BaseConnector):
                     body = {
                         "type": "DENY",
                         "datatype": "DOMAIN",
-                        "name": SPLUNK_SOAR_LIST,
-                        "notes": SPLUNK_SOAR_LIST_NOTES,
+                        "name": consts.SPLUNK_SOAR_LIST,
+                        "notes": consts.SPLUNK_SOAR_LIST_NOTES,
                         "enabled": "true",
                     }
                     post_param = {"dryrun": "false"}
@@ -492,7 +500,7 @@ class HyasProtectConnector(BaseConnector):
                         return ret_val
                     list_id = deny_response.get("listId")
                 self.save_progress("Adding domain to deny list")
-                block_dns_endpoint = f"{BLOCK_DNS_ENDPOINT}/{list_id}"
+                block_dns_endpoint = f"{consts.BLOCK_DNS_ENDPOINT}/{list_id}"
                 body = {
                     "value": domain,
                     "notes": "Added by splunk soar",
@@ -511,12 +519,14 @@ class HyasProtectConnector(BaseConnector):
                 if phantom.is_fail(ret_val):
                     return ret_val
                 block_dns_response["block_dns"] = {
-                    "message": f"{domain} added successfully to deny list: {SPLUNK_SOAR_LIST}"
+                    "message": f"{domain} added successfully to deny list: {consts.SPLUNK_SOAR_LIST}"
                 }
                 action_result.add_data(block_dns_response)
                 return action_result.set_status(phantom.APP_SUCCESS)
             else:
-                return action_result.set_status(phantom.APP_ERROR, HYAS_ASSET_ERROR_MESSAGE, None)
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.HYAS_ASSET_ERROR_MESSAGE, None
+                )
 
         except Exception as e:
             return action_result.set_status(
@@ -533,22 +543,22 @@ class HyasProtectConnector(BaseConnector):
 
         self.debug_print("action_id", self.get_action_identifier())
 
-        if action_id == IP_VERDICT:
+        if action_id == consts.IP_VERDICT:
             ret_val = self._handle_ip_verdict(param)
 
-        if action_id == DOMAIN_VERDICT:
+        if action_id == consts.DOMAIN_VERDICT:
             ret_val = self._handle_domain_verdict(param)
 
-        if action_id == FQDN_VERDICT:
+        if action_id == consts.FQDN_VERDICT:
             ret_val = self._handle_fqdn_verdict(param)
 
-        if action_id == NAMESERVER_VERDICT:
+        if action_id == consts.NAMESERVER_VERDICT:
             ret_val = self._handle_nameserver_verdict(param)
 
-        if action_id == BLOCK_DNS:
+        if action_id == consts.BLOCK_DNS:
             ret_val = self._handle_block_dns(param)
 
-        if action_id == TEST_CONNECTIVITY:
+        if action_id == consts.TEST_CONNECTIVITY:
             ret_val = self._handle_test_connectivity(param)
 
         return ret_val
@@ -570,10 +580,10 @@ class HyasProtectConnector(BaseConnector):
         # get the asset config
         try:
             config = self.get_config()
-            self._apikey = config[API_KEY]
+            self._apikey = config[consts.API_KEY]
             # self.debug_print(self._apikey)
             self._headers = {
-                APIKEY_HEADER: self._apikey,
+                consts.APIKEY_HEADER: self._apikey,
                 "accept": "application/json",
                 "Content-Type": "application/json",
                 "User-Agent": "Splunk SOAR",
@@ -623,7 +633,7 @@ def main():
             login_url = HyasProtectConnector._get_phantom_base_url() + "/login"
 
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=HYAS_DEFAULT_REQUEST_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.HYAS_DEFAULT_REQUEST_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -641,7 +651,7 @@ def main():
                 verify=verify,
                 data=data,
                 headers=headers,
-                timeout=HYAS_DEFAULT_REQUEST_TIMEOUT,
+                timeout=consts.HYAS_DEFAULT_REQUEST_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
