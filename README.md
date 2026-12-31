@@ -1,7 +1,7 @@
 # HYAS Protect
 
 Publisher: HYAS <br>
-Connector Version: 1.2.2 <br>
+Connector Version: 1.2.3 <br>
 Product Vendor: HYAS <br>
 Product Name: HYAS Protect <br>
 Minimum Product Version: 7.0.0
