@@ -4,7 +4,7 @@ Publisher: HYAS <br>
 Connector Version: 1.2.2 <br>
 Product Vendor: HYAS <br>
 Product Name: HYAS Protect <br>
-Minimum Product Version: 6.1.1
+Minimum Product Version: 7.0.0
 
 This app implements investigative actions that return HYAS Protect Verdict for the given Indicators
 

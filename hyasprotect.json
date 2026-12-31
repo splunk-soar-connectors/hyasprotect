@@ -7,7 +7,7 @@
     "logo": "logo_hyasprotect.svg",
     "logo_dark": "logo_hyasprotect_dark.svg",
     "product_name": "HYAS Protect",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "product_version_regex": ".*",
     "publisher": "HYAS",
     "license": "Copyright (c) Hyas, 2022-2026",
@@ -15,7 +15,7 @@
     "utctime_updated": "2026-07-20T18:14:34.789229Z",
     "package_name": "phantom_hyasprotect",
     "main_module": "hyasprotect_connector.py",
-    "min_phantom_version": "6.1.1",
+    "min_phantom_version": "7.0.0",
     "app_wizard_version": "1.0.0",
     "contributors": [
         {
@@ -439,9 +439,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }
