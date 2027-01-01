@@ -68,7 +68,7 @@ class HyasProtectConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = consts.ERROR_TEXT
 
         message = f"Status Code: {status_code}. Data from server:\n{error_text}\n"
@@ -148,7 +148,7 @@ class HyasProtectConnector(BaseConnector):
             else:
                 error_code = consts.HYAS_ERROR_CODE_MESSAGE
                 error_message = consts.HYAS_ERROR_MESSAGE_UNAVAILABLE
-        except:
+        except BaseException:
             error_code = consts.HYAS_ERROR_CODE_MESSAGE
             error_message = consts.HYAS_ERROR_MESSAGE_UNAVAILABLE
 
@@ -158,7 +158,7 @@ class HyasProtectConnector(BaseConnector):
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_message}"
 
-        except:
+        except BaseException:
             error_text = consts.HYAS_PARSE_ERROR_MESSAGE
 
         return error_text
@@ -289,7 +289,7 @@ class HyasProtectConnector(BaseConnector):
                     ip_response["ip"] = self.indicator_data_points(response)
                     action_result.add_data(ip_response)
                     return action_result.set_status(phantom.APP_SUCCESS)
-                except:
+                except BaseException:
                     return action_result.set_status(
                         phantom.APP_ERROR,
                         consts.UNABLE_TO_FLATTEN_JSON,
@@ -335,7 +335,7 @@ class HyasProtectConnector(BaseConnector):
                     domain_response["domain"] = self.indicator_data_points(response)
                     action_result.add_data(domain_response)
                     return action_result.set_status(phantom.APP_SUCCESS)
-                except:
+                except BaseException:
                     return action_result.set_status(
                         phantom.APP_ERROR,
                         consts.UNABLE_TO_FLATTEN_JSON,
@@ -381,7 +381,7 @@ class HyasProtectConnector(BaseConnector):
                     fqdn_response["fqdn"] = self.indicator_data_points(response)
                     action_result.add_data(fqdn_response)
                     return action_result.set_status(phantom.APP_SUCCESS)
-                except:
+                except BaseException:
                     return action_result.set_status(
                         phantom.APP_ERROR,
                         consts.UNABLE_TO_FLATTEN_JSON,
@@ -427,7 +427,7 @@ class HyasProtectConnector(BaseConnector):
                     nameserver_response["nameserver"] = self.indicator_data_points(response)
                     action_result.add_data(nameserver_response)
                     return action_result.set_status(phantom.APP_SUCCESS)
-                except:
+                except BaseException:
                     return action_result.set_status(
                         phantom.APP_ERROR,
                         consts.UNABLE_TO_FLATTEN_JSON,
