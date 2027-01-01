@@ -3,7 +3,7 @@
 # Phantom sample App Connector python file
 # -----------------------------------------
 
-# File: hyasprotect_connector.py
+# This source file is hyasprotect_connector.py.
 #
 # Copyright (c) Hyas, 2022-2026
 #
@@ -184,7 +184,6 @@ class HyasProtectConnector(BaseConnector):
     ):
         # **kwargs can be any additional parameters that requests.request
         # accepts
-        # url = BASE_URL + endpoint
         self.save_progress(consts.HYAS_MESSAGE_CREATED_URL)
         try:
             request_func = getattr(requests, method)
@@ -581,18 +580,14 @@ class HyasProtectConnector(BaseConnector):
         try:
             config = self.get_config()
             self._apikey = config[consts.API_KEY]
-            # self.debug_print(self._apikey)
             self._headers = {
                 consts.APIKEY_HEADER: self._apikey,
                 "accept": "application/json",
                 "Content-Type": "application/json",
                 "User-Agent": "Splunk SOAR",
             }
-            # self.debug_print(self._headers)
         except Exception:
             return phantom.APP_ERROR
-
-        # self._base_url = config.get('base_url')
 
         return phantom.APP_SUCCESS
 

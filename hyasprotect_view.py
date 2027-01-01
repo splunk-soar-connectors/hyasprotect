@@ -1,4 +1,4 @@
-# File: hyasprotect_view.py
+# This source file is hyasprotect_view.py.
 #
 # Copyright (c) Hyas, 2022-2026
 #

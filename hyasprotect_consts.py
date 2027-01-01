@@ -1,4 +1,4 @@
-# File: hyasprotect_consts.py
+# This source file is hyasprotect_consts.py.
 #
 # Copyright (c) Hyas, 2022-2026
 #
